@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>HireMeREADY — Stranger Things Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Oswald:wght@300;400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+         :root {
+            --bg: #030308;
+            --bg2: #07070f;
+            --bg3: #0c0c18;
+            --red: #e63946;
+            --red2: #ff6b6b;
+            --red3: #9b1b2a;
+            --blue: #4ecdc4;
+            --blue2: #7ee8e0;
+            --blue-dim: #1a5c58;
+            --yellow: #ffd166;
+            --yellow2: #ffe599;
+            --white: #f0eee8;
+            --muted: #7a7870;
+            --faint: #252520;
+            --border: rgba(230, 57, 70, 0.18);
+            --border2: rgba(230, 57, 70, 0.4);
+            --card: #09090f;
+            --card2: #0e0e1a;
+            --glow-red: rgba(230, 57, 70, 0.25);
+            --glow-blue: rgba(78, 205, 196, 0.2);
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Oswald', sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            overflow-x: hidden;
+            cursor: none;
+        }
+        /* CURSOR */
+        
+        #cur {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--red);
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            transition: width .15s, height .15s;
+        }
+        
+        #cur-ring {
+            position: fixed;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(230, 57, 70, .6);
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all .1s ease;
+        }
+        /* SCANLINES */
+        
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, .08) 2px, rgba(0, 0, 0, .08) 4px);
+            pointer-events: none;
+            z-index: 1000;
+            animation: scanline 8s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 0 100vh;
+            }
+        }
+        /* NOISE */
+        
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 999;
+            opacity: .4;
+        }
+        /* CANVAS */
+        
+        #star-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        /* ORBS */
+        
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .orb1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(230, 57, 70, .09), transparent 70%);
+            top: -80px;
+            left: -80px;
+            animation: orb-drift 18s ease-in-out infinite;
+        }
+        
+        .orb2 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(78, 205, 196, .06), transparent 70%);
+            top: 40%;
+            right: -150px;
+            animation: orb-drift 22s ease-in-out infinite 7s;
+        }
+        
+        .orb3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 209, 102, .04), transparent 70%);
+            bottom: 10%;
+            left: 20%;
+            animation: orb-drift 16s ease-in-out infinite 13s;
+        }
+        
+        @keyframes orb-drift {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(40px, -60px) scale(1.1);
+            }
+            66% {
+                transform: translate(-30px, 40px) scale(.95);
+            }
+        }
+        /* FLICKERING LIGHTS */
+        
+        .light-string {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            z-index: 201;
+            display: flex;
+            gap: 0;
+            pointer-events: none;
+        }
+        
+        .bulb {
+            flex: 1;
+            height: 6px;
+            border-radius: 0 0 50% 50%;
+            animation: bulb-flicker 3s ease-in-out infinite;
+        }
+        
+        .bulb:nth-child(1) {
+            background: var(--red);
+            animation-delay: .1s;
+        }
+        
+        .bulb:nth-child(2) {
+            background: var(--blue);
+            animation-delay: .4s;
+        }
+        
+        .bulb:nth-child(3) {
+            background: var(--yellow);
+            animation-delay: .7s;
+        }
+        
+        .bulb:nth-child(4) {
+            background: var(--red);
+            animation-delay: 1s;
+        }
+        
+        .bulb:nth-child(5) {
+            background: var(--blue);
+            animation-delay: 1.3s;
+        }
+        
+        .bulb:nth-child(6) {
+            background: var(--yellow);
+            animation-delay: 1.6s;
+        }
+        
+        .bulb:nth-child(7) {
+            background: var(--red);
+            animation-delay: 1.9s;
+        }
+        
+        .bulb:nth-child(8) {
+            background: var(--blue);
+            animation-delay: 2.2s;
+        }
+        
+        .bulb:nth-child(9) {
+            background: var(--yellow);
+            animation-delay: 2.5s;
+        }
+        
+        .bulb:nth-child(10) {
+            background: var(--red);
+            animation-delay: .3s;
+        }
+        
+        .bulb:nth-child(11) {
+            background: var(--blue);
+            animation-delay: .6s;
+        }
+        
+        .bulb:nth-child(12) {
+            background: var(--yellow);
+            animation-delay: .9s;
+        }
+        
+        @keyframes bulb-flicker {
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 8px currentColor;
+            }
+            50% {
+                opacity: .3;
+                box-shadow: none;
+            }
+            70% {
+                opacity: .9;
+            }
+        }
+        /* NAV */
+        
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.6rem 4rem;
+            background: rgba(3, 3, 8, .75);
+            backdrop-filter: blur(20px);
+            border-bottom: .5px solid rgba(230, 57, 70, .1);
+            transition: all .3s;
+        }
+        
+        nav.scrolled {
+            padding: 1rem 4rem;
+            background: rgba(3, 3, 8, .95);
+        }
+        
+        .logo {
+            font-family: 'Special Elite', serif;
+            font-size: 1.7rem;
+            letter-spacing: .08em;
+            color: var(--white);
+        }
+        
+        .logo span {
+            color: var(--red);
+            text-shadow: 0 0 12px var(--red);
+        }
+        
+        .logo-sub {
+            font-family: 'Oswald', sans-serif;
+            font-size: .55rem;
+            letter-spacing: .35em;
+            text-transform: uppercase;
+            color: var(--muted);
+            display: block;
+            margin-top: -.3rem;
+        }
+        
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2.5rem;
+        }
+        
+        nav ul a {
+            text-decoration: none;
+            font-size: .72rem;
+            font-weight: 500;
+            letter-spacing: .22em;
+            text-transform: uppercase;
+            color: var(--muted);
+            transition: color .3s;
+            position: relative;
+        }
+        
+        nav ul a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: var(--red);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform .3s;
+        }
+        
+        nav ul a:hover {
+            color: var(--red);
+            text-shadow: 0 0 8px var(--red);
+        }
+        
+        nav ul a:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+        
+        .nav-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            border: 1px solid var(--red);
+            color: var(--red);
+            padding: .6rem 1.4rem;
+            border-radius: 2px;
+            font-size: .72rem;
+            font-weight: 600;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all .3s;
+            background: transparent;
+            cursor: none;
+            clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        }
+        
+        .nav-cta:hover {
+            background: var(--red);
+            color: #030308;
+            box-shadow: 0 0 25px var(--glow-red);
+        }
+        /* HERO */
+        
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 8rem 1.5rem 5rem;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(230, 57, 70, .04) 1px, transparent 1px), linear-gradient(90deg, rgba(230, 57, 70, .04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 85% 85% at 50% 50%, black 20%, transparent 100%);
+            animation: grid-move 25s linear infinite;
+        }
+        
+        @keyframes grid-move {
+            from {
+                background-position: 0 0;
+            }
+            to {
+                background-position: 60px 60px;
+            }
+        }
+        
+        .hero-eyebrow {
+            font-size: .65rem;
+            font-weight: 500;
+            letter-spacing: .35em;
+            text-transform: uppercase;
+            color: var(--red2);
+            margin-bottom: 1.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            opacity: 0;
+            animation: rise .8s .4s forwards;
+            text-shadow: 0 0 10px var(--red);
+        }
+        
+        .hero-eyebrow::before,
+        .hero-eyebrow::after {
+            content: '';
+            width: 35px;
+            height: 1px;
+            background: var(--red);
+            box-shadow: 0 0 6px var(--red);
+        }
+        
+        .hero h1 {
+            font-family: 'Special Elite', serif;
+            font-size: clamp(3rem, 9vw, 7.5rem);
+            font-weight: 400;
+            line-height: .95;
+            letter-spacing: .02em;
+            max-width: 950px;
+            opacity: 0;
+            animation: rise 1s .6s forwards;
+        }
+        
+        .hero h1 .red-glow {
+            color: var(--red);
+            text-shadow: 0 0 20px var(--red), 0 0 40px rgba(230, 57, 70, .4);
+            animation: text-flicker 4s ease-in-out infinite;
+        }
+        
+        .hero h1 .blue-accent {
+            color: var(--blue);
+            text-shadow: 0 0 15px var(--blue);
+        }
+        
+        @keyframes text-flicker {
+            0%,
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 20px var(--red), 0 0 40px rgba(230, 57, 70, .4);
+            }
+            92% {
+                opacity: 1;
+            }
+            93% {
+                opacity: .6;
+                text-shadow: none;
+            }
+            94% {
+                opacity: 1;
+                text-shadow: 0 0 20px var(--red), 0 0 40px rgba(230, 57, 70, .4);
+            }
+            96% {
+                opacity: .8;
+            }
+        }
+        
+        .typewriter-wrap {
+            min-height: 2rem;
+            margin: 2.2rem 0 0;
+            opacity: 0;
+            animation: rise .8s .9s forwards;
+        }
+        
+        .typewriter {
+            font-size: .95rem;
+            color: var(--muted);
+            letter-spacing: .06em;
+            border-right: 2px solid var(--red);
+            white-space: nowrap;
+            overflow: hidden;
+            display: inline-block;
+            animation: blink .75s step-end infinite;
+            font-family: 'Oswald', sans-serif;
+        }
+        
+        @keyframes blink {
+            50% {
+                border-color: transparent;
+            }
+        }
+        
+        .hero-badges {
+            display: flex;
+            gap: .8rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2.5rem;
+            opacity: 0;
+            animation: rise .8s 1.1s forwards;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            background: rgba(230, 57, 70, .06);
+            border: .5px solid rgba(230, 57, 70, .2);
+            border-radius: 2px;
+            padding: .45rem 1.1rem;
+            font-size: .72rem;
+            color: rgba(240, 238, 232, .55);
+            letter-spacing: .06em;
+            clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+        }
+        
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: .3;
+                transform: scale(.6);
+            }
+        }
+        
+        .hero-cta-row {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2.8rem;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: rise .8s 1.3s forwards;
+        }
+        
+        .btn-red {
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            background: var(--red);
+            color: #030308;
+            padding: 1rem 2.4rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: .88rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            text-decoration: none;
+            transition: all .3s;
+            cursor: none;
+            border: none;
+            clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+        }
+        
+        .btn-red:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 40px var(--glow-red), 0 8px 30px rgba(230, 57, 70, .25);
+        }
+        
+        .btn-ghost {
+            display: inline-flex;
+            align-items: center;
+            gap: .6rem;
+            background: transparent;
+            color: var(--white);
+            padding: 1rem 2.4rem;
+            font-family: 'Oswald', sans-serif;
+            font-size: .88rem;
+            font-weight: 500;
+            letter-spacing: .1em;
+            text-decoration: none;
+            border: 1px solid var(--faint);
+            transition: all .3s;
+            cursor: none;
+            clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+        }
+        
+        .btn-ghost:hover {
+            border-color: var(--border2);
+            color: var(--red);
+        }
+        
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .scroll-line {
+            position: absolute;
+            bottom: 2.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: .6rem;
+            font-size: .6rem;
+            letter-spacing: .25em;
+            text-transform: uppercase;
+            color: var(--muted);
+            animation: scroll-pulse 2.5s ease-in-out infinite;
+        }
+        
+        .scroll-line::after {
+            content: '';
+            width: 1px;
+            height: 55px;
+            background: linear-gradient(to bottom, var(--red), transparent);
+        }
+        
+        @keyframes scroll-pulse {
+            0%,
+            100% {
+                opacity: .4;
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(8px);
+            }
+        }
+        /* STATS */
+        
+        .stats-band {
+            position: relative;
+            z-index: 1;
+            background: var(--bg2);
+            border-top: .5px solid var(--border);
+            border-bottom: .5px solid var(--border);
+            padding: 2.5rem 3rem;
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            overflow: hidden;
+            flex-wrap: wrap;
+        }
+        
+        .stats-band::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(230, 57, 70, .03), transparent);
+            animation: shimmer-band 4s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer-band {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        .stat {
+            flex: 1;
+            min-width: 140px;
+            max-width: 220px;
+            text-align: center;
+            padding: 0 2rem;
+            border-right: .5px solid var(--border);
+        }
+        
+        .stat:last-child {
+            border-right: none;
+        }
+        
+        .stat-num {
+            font-family: 'Special Elite', serif;
+            font-size: 2.8rem;
+            font-weight: 400;
+            color: var(--red);
+            text-shadow: 0 0 15px rgba(230, 57, 70, .4);
+            line-height: 1;
+            display: block;
+        }
+        
+        .stat-label {
+            font-size: .65rem;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-top: .4rem;
+            display: block;
+        }
+        /* SECTION COMMONS */
+        
+        section {
+            padding: 7rem 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .container {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+        
+        .s-label {
+            font-size: .65rem;
+            font-weight: 500;
+            letter-spacing: .3em;
+            text-transform: uppercase;
+            color: var(--red);
+            margin-bottom: .8rem;
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+        }
+        
+        .s-label::before {
+            content: '';
+            width: 22px;
+            height: 1px;
+            background: var(--red);
+            box-shadow: 0 0 4px var(--red);
+        }
+        
+        .s-title {
+            font-family: 'Special Elite', serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 400;
+            line-height: 1.1;
+        }
+        
+        .s-title em {
+            font-style: italic;
+            color: var(--red);
+            text-shadow: 0 0 12px rgba(230, 57, 70, .4);
+        }
+        
+        .s-sub {
+            color: var(--muted);
+            max-width: 460px;
+            margin-top: 1rem;
+            line-height: 1.85;
+            font-size: .9rem;
+            font-family: 'Libre Baskerville', serif;
+        }
+        /* TAB BAR */
+        
+        .tab-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3.5rem;
+            background: var(--bg2);
+            border: .5px solid var(--border);
+            border-radius: 2px;
+            padding: 5px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: .65rem 1.5rem;
+            border-radius: 1px;
+            border: none;
+            font-family: 'Oswald', sans-serif;
+            font-size: .75rem;
+            font-weight: 500;
+            letter-spacing: .1em;
+            cursor: none;
+            color: var(--muted);
+            background: transparent;
+            transition: all .3s;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        
+        .tab.on {
+            background: var(--red);
+            color: #030308;
+            font-weight: 700;
+            box-shadow: 0 0 18px rgba(230, 57, 70, .3);
+        }
+        
+        .tab:not(.on):hover {
+            color: var(--white);
+        }
+        /* PRICING GRID */
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.4rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .p-card {
+            background: var(--card);
+            border: .5px solid var(--border);
+            border-radius: 3px;
+            padding: 2.2rem 1.8rem;
+            position: relative;
+            overflow: hidden;
+            cursor: none;
+            transition: transform .4s cubic-bezier(.23, 1, .32, 1), border-color .4s, box-shadow .4s;
+            clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+        }
+        
+        .p-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(230, 57, 70, .07) 0%, transparent 55%);
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+        }
+        
+        .p-card:hover::after {
+            opacity: 1;
+        }
+        
+        .p-card:hover {
+            transform: translateY(-10px) scale(1.01);
+            border-color: var(--border2);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, .5), 0 0 35px rgba(230, 57, 70, .07);
+        }
+        
+        .p-card.featured {
+            background: linear-gradient(145deg, #0d0d18, #120e18);
+            border-color: var(--red);
+            box-shadow: 0 0 50px rgba(230, 57, 70, .13), inset 0 0 50px rgba(230, 57, 70, .03);
+            transform: scale(1.04);
+        }
+        
+        .p-card.featured:hover {
+            transform: scale(1.04) translateY(-10px);
+        }
+        
+        .p-card.featured::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--red), transparent);
+            animation: shimmer-line 2.5s ease-in-out infinite;
+        }
+        
+        @keyframes shimmer-line {
+            0% {
+                background-position: -200% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+        
+        .badge-pop {
+            position: absolute;
+            top: 1.1rem;
+            right: 1.1rem;
+            font-size: .58rem;
+            font-weight: 700;
+            letter-spacing: .15em;
+            text-transform: uppercase;
+            padding: .28rem .85rem;
+            background: var(--red);
+            color: #030308;
+            animation: badge-pulse 3s ease-in-out infinite;
+            clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+        }
+        
+        @keyframes badge-pulse {
+            0%,
+            100% {
+                box-shadow: 0 0 0 rgba(230, 57, 70, 0);
+            }
+            50% {
+                box-shadow: 0 0 15px rgba(230, 57, 70, .6);
+            }
+        }
+        
+        .tier-tag {
+            font-size: .62rem;
+            font-weight: 500;
+            letter-spacing: .2em;
+            text-transform: uppercase;
+            margin-bottom: .5rem;
+        }
+        
+        .c-red {
+            color: var(--red);
+        }
+        
+        .c-blue {
+            color: var(--blue);
+        }
+        
+        .c-yellow {
+            color: var(--yellow);
+        }
+        
+        .card-name {
+            font-family: 'Special Elite', serif;
+            font-size: 1.6rem;
+            margin-bottom: .5rem;
+            color: var(--white);
+        }
+        
+        .card-desc {
+            font-size: .8rem;
+            color: var(--muted);
+            line-height: 1.65;
+            margin-bottom: 1.8rem;
+            font-family: 'Libre Baskerville', serif;
+            font-style: italic;
+        }
+        
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: .3rem;
+            padding-bottom: 1.6rem;
+            margin-bottom: 1.6rem;
+            border-bottom: .5px solid rgba(230, 57, 70, .1);
+        }
+        
+        .curr {
+            font-size: .95rem;
+            font-weight: 500;
+            align-self: flex-start;
+            margin-top: .65rem;
+        }
+        
+        .amount {
+            font-family: 'Special Elite', serif;
+            font-size: 3.2rem;
+            line-height: 1;
+            color: var(--white);
+        }
+        
+        .per {
+            font-size: .72rem;
+            color: var(--muted);
+            margin-left: .2rem;
+        }
+        
+        .feat-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: .7rem;
+            margin-bottom: 1.8rem;
+        }
+        
+        .feat-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: .7rem;
+            font-size: .82rem;
+            color: rgba(240, 238, 232, .55);
+            line-height: 1.4;
+        }
+        
+        .feat-list li .tick {
+            width: 17px;
+            height: 17px;
+            min-width: 17px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .58rem;
+            margin-top: 1px;
+        }
+        
+        .tick-red {
+            background: rgba(230, 57, 70, .12);
+            border: .5px solid rgba(230, 57, 70, .35);
+            color: var(--red);
+        }
+        
+        .tick-blue {
+            background: rgba(78, 205, 196, .1);
+            border: .5px solid rgba(78, 205, 196, .3);
+            color: var(--blue);
+        }
+        
+        .tick-yellow {
+            background: rgba(255, 209, 102, .1);
+            border: .5px solid rgba(255, 209, 102, .3);
+            color: var(--yellow);
+        }
+        
+        .cta-btn {
+            display: block;
+            width: 100%;
+            padding: .9rem;
+            text-align: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: .8rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: none;
+            transition: all .3s;
+            border: none;
+            clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+        }
+        
+        .cta-outline {
+            background: transparent;
+            border: 1px solid var(--border2);
+            color: var(--red);
+        }
+        
+        .cta-outline:hover {
+            background: rgba(230, 57, 70, .08);
+            box-shadow: 0 0 20px rgba(230, 57, 70, .15);
+        }
+        
+        .cta-filled {
+            background: var(--red);
+            color: #030308;
+        }
+        
+        .cta-filled:hover {
+            background: var(--red2);
+            box-shadow: 0 0 30px rgba(230, 57, 70, .35);
+            transform: translateY(-2px);
+        }
+        
+        .cta-blue {
+            border: 1px solid rgba(78, 205, 196, .4);
+            color: var(--blue);
+        }
+        
+        .cta-blue:hover {
+            background: rgba(78, 205, 196, .09);
+            box-shadow: 0 0 20px rgba(78, 205, 196, .12);
+        }
+        
+        .cta-filled-blue {
+            background: var(--blue);
+            color: #030308;
+        }
+        
+        .cta-filled-blue:hover {
+            filter: brightness(1.15);
+            box-shadow: 0 0 30px rgba(78, 205, 196, .3);
+        }
+        
+        .cta-yellow {
+            border: 1px solid rgba(255, 209, 102, .4);
+            color: var(--yellow);
+        }
+        
+        .cta-yellow:hover {
+            background: rgba(255, 209, 102, .08);
+        }
+        
+        .cta-filled-yellow {
+            background: var(--yellow);
+            color: #030308;
+        }
+        
+        .cta-filled-yellow:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 0 30px rgba(255, 209, 102, .3);
+        }
+        
+        .panel {
+            display: none;
+        }
+        
+        .panel.on {
+            display: block;
+        }
+        /* FORMAT BADGES */
+        
+        .format-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-bottom: 1.8rem;
+        }
+        
+        .fmt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            background: rgba(255, 255, 255, .04);
+            border: .5px solid rgba(255, 255, 255, .1);
+            padding: .3rem .75rem;
+            font-size: .65rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: rgba(240, 238, 232, .5);
+        }
+        
+        .fmt-badge svg {
+            width: 11px;
+            height: 11px;
+            opacity: .7;
+        }
+        /* COMPARE TABLE */
+        
+        .compare-wrap {
+            max-width: 1100px;
+            margin: 4rem auto 0;
+            background: var(--card2);
+            border: .5px solid var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+            overflow-x: auto;
+        }
+        
+        .compare-head {
+            padding: 1.8rem 2.2rem 1.4rem;
+            border-bottom: .5px solid var(--border);
+            font-family: 'Special Elite', serif;
+            font-size: 1.2rem;
+        }
+        
+        table.cmp {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .82rem;
+            min-width: 560px;
+        }
+        
+        table.cmp th {
+            padding: .9rem 1.3rem;
+            text-align: left;
+            font-size: .63rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--muted);
+            border-bottom: .5px solid var(--border);
+            font-weight: 500;
+        }
+        
+        table.cmp td {
+            padding: .85rem 1.3rem;
+            color: var(--muted);
+            border-bottom: .5px solid rgba(230, 57, 70, .05);
+            vertical-align: middle;
+        }
+        
+        table.cmp td:first-child {
+            color: var(--white);
+            font-weight: 500;
+        }
+        
+        table.cmp tr:hover td {
+            background: rgba(230, 57, 70, .02);
+        }
+        
+        .ck {
+            color: var(--red);
+            text-shadow: 0 0 6px rgba(230, 57, 70, .4);
+        }
+        
+        .cx {
+            color: var(--faint);
+        }
+        /* PROCESS */
+        
+        .process-section {
+            background: var(--bg2);
+        }
+        
+        .process-wrap {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.8rem;
+            margin-top: 4.5rem;
+            position: relative;
+        }
+        
+        .process-wrap::before {
+            content: '';
+            position: absolute;
+            top: 2rem;
+            left: calc(12.5% + 1rem);
+            right: calc(12.5% + 1rem);
+            height: .5px;
+            background: linear-gradient(90deg, transparent, var(--border2) 20%, var(--border2) 80%, transparent);
+        }
+        
+        .process-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all .7s cubic-bezier(.23, 1, .32, 1);
+        }
+        
+        .process-step.vis {
+            opacity: 1;
+            transform: none;
+        }
+        
+        .step-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(230, 57, 70, .08);
+            border: .5px solid rgba(230, 57, 70, .3);
+            font-family: 'Special Elite', serif;
+            font-size: 1.2rem;
+            color: var(--red);
+            text-shadow: 0 0 8px rgba(230, 57, 70, .5);
+            margin-bottom: 1.4rem;
+            position: relative;
+            z-index: 1;
+            transition: all .3s;
+        }
+        
+        .process-step:hover .step-icon {
+            background: rgba(230, 57, 70, .16);
+            box-shadow: 0 0 25px rgba(230, 57, 70, .2);
+        }
+        
+        .step-ttl {
+            font-family: 'Special Elite', serif;
+            font-size: 1rem;
+            color: var(--white);
+            margin-bottom: .5rem;
+        }
+        
+        .step-dsc {
+            font-size: .78rem;
+            color: var(--muted);
+            line-height: 1.75;
+            font-family: 'Libre Baskerville', serif;
+        }
+        /* TESTIMONIALS */
+        
+        .testi-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.4rem;
+            margin-top: 3.5rem;
+        }
+        
+        .testi-card {
+            background: var(--card);
+            border: .5px solid var(--border);
+            border-radius: 3px;
+            padding: 1.8rem;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all .7s cubic-bezier(.23, 1, .32, 1);
+            cursor: none;
+            clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+        }
+        
+        .testi-card.vis {
+            opacity: 1;
+            transform: none;
+        }
+        
+        .testi-card:hover {
+            border-color: var(--border2);
+            transform: translateY(-5px);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, .4);
+        }
+        
+        .stars {
+            color: var(--red);
+            font-size: .72rem;
+            letter-spacing: .1em;
+            margin-bottom: .9rem;
+            text-shadow: 0 0 6px rgba(230, 57, 70, .4);
+        }
+        
+        .quote {
+            font-family: 'Libre Baskerville', serif;
+            font-size: .98rem;
+            font-style: italic;
+            color: rgba(240, 238, 232, .75);
+            line-height: 1.8;
+            margin-bottom: 1.4rem;
+        }
+        
+        .t-meta {
+            display: flex;
+            align-items: center;
+            gap: .8rem;
+        }
+        
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .72rem;
+            font-weight: 700;
+            color: white;
+            border: .5px solid rgba(255, 255, 255, .1);
+        }
+        
+        .t-name {
+            font-size: .82rem;
+            font-weight: 700;
+            color: var(--white);
+        }
+        
+        .t-role {
+            font-size: .72rem;
+            color: var(--muted);
+        }
+        /* FAQ */
+        
+        .faq-wrap {
+            max-width: 700px;
+            margin: 3.5rem auto 0;
+        }
+        
+        .faq-item {
+            border-bottom: .5px solid rgba(230, 57, 70, .1);
+        }
+        
+        .faq-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 1.4rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: .9rem;
+            font-weight: 500;
+            color: rgba(240, 238, 232, .65);
+            cursor: none;
+            text-align: left;
+            gap: 1rem;
+            transition: color .2s;
+            letter-spacing: .04em;
+        }
+        
+        .faq-btn:hover {
+            color: var(--red);
+        }
+        
+        .faq-ico {
+            width: 24px;
+            height: 24px;
+            min-width: 24px;
+            border-radius: 50%;
+            border: .5px solid rgba(230, 57, 70, .3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .95rem;
+            color: var(--red);
+            transition: transform .3s;
+            line-height: 1;
+        }
+        
+        .faq-item.open .faq-ico {
+            transform: rotate(45deg);
+        }
+        
+        .faq-ans {
+            font-size: .83rem;
+            color: var(--muted);
+            line-height: 1.85;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .4s ease, padding .3s;
+            font-family: 'Libre Baskerville', serif;
+        }
+        
+        .faq-item.open .faq-ans {
+            max-height: 300px;
+            padding-bottom: 1.4rem;
+        }
+        /* CTA SECTION */
+        
+        .cta-section {
+            background: var(--bg2);
+            text-align: center;
+            padding: 7rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(230, 57, 70, .07), transparent 70%);
+            animation: cta-pulse 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes cta-pulse {
+            0%,
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+        }
+        
+        .cta-title {
+            font-family: 'Special Elite', serif;
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 400;
+            line-height: 1.05;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .cta-title em {
+            font-style: italic;
+            color: var(--red);
+            text-shadow: 0 0 15px rgba(230, 57, 70, .4);
+        }
+        
+        .cta-sub {
+            color: var(--muted);
+            margin-bottom: 2.8rem;
+            font-size: .92rem;
+            position: relative;
+            z-index: 1;
+            font-family: 'Libre Baskerville', serif;
+        }
+        /* FOOTER */
+        
+        footer {
+            background: var(--bg);
+            border-top: .5px solid var(--border);
+            padding: 2.5rem 4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+        
+        .foot-links {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .foot-links a {
+            font-size: .72rem;
+            color: var(--muted);
+            text-decoration: none;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            transition: color .2s;
+        }
+        
+        .foot-links a:hover {
+            color: var(--red);
+        }
+        
+        .foot-copy {
+            font-size: .68rem;
+            color: rgba(122, 120, 112, .45);
+        }
+        
+        .glow-hr {
+            border: none;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--red3), transparent);
+            margin: 0;
+            opacity: .3;
+        }
+        /* REVEAL */
+        
+        .rev {
+            opacity: 0;
+            transform: translateY(35px);
+            transition: opacity .8s ease, transform .8s ease;
+        }
+        
+        .rev.vis {
+            opacity: 1;
+            transform: none;
+        }
+        
+        .rev-d1 {
+            transition-delay: .15s;
+        }
+        
+        .rev-d2 {
+            transition-delay: .3s;
+        }
+        
+        .rev-d3 {
+            transition-delay: .45s;
+        }
+        /* RESPONSIVE */
+        
+        @media(max-width:900px) {
+            nav {
+                padding: 1.2rem 1.5rem;
+            }
+            nav ul {
+                display: none;
+            }
+            .stats-band {
+                padding: 1.2rem 1rem;
+            }
+            .stat {
+                min-width: 50%;
+                border-bottom: .5px solid var(--border);
+            }
+            .stat:nth-child(even) {
+                border-right: none;
+            }
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+                margin: 0 auto;
+            }
+            .p-card.featured {
+                transform: none;
+            }
+            .p-card.featured:hover {
+                transform: translateY(-10px);
+            }
+            .process-wrap {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .process-wrap::before {
+                display: none;
+            }
+            .testi-grid {
+                grid-template-columns: 1fr;
+            }
+            footer {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 2rem 1.5rem;
+            }
+            .foot-links {
+                justify-content: center;
+            }
+        }
+        
+        @media(max-width:600px) {
+            nav {
+                padding: 1rem 1.2rem;
+            }
+            .logo {
+                font-size: 1.3rem;
+            }
+            .tab-bar {
+                width: 100%;
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 3px;
+            }
+            .tab {
+                padding: .55rem 1rem;
+                font-size: .68rem;
+            }
+            .process-wrap {
+                grid-template-columns: 1fr;
+            }
+            .hero h1 {
+                font-size: clamp(2.4rem, 12vw, 4rem);
+            }
+            .btn-red,
+            .btn-ghost {
+                padding: .85rem 1.6rem;
+                font-size: .78rem;
+            }
+            .hero-cta-row {
+                flex-direction: column;
+                width: 100%;
+                max-width: 280px;
+            }
+            .btn-red,
+            .btn-ghost {
+                width: 100%;
+                justify-content: center;
+            }
+            section {
+                padding: 5rem 1.2rem;
+            }
+            .compare-wrap {
+                margin-top: 2.5rem;
+            }
+            .stat-num {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media(max-width:400px) {
+            .pricing-grid {
+                max-width: 100%;
+            }
+            .p-card {
+                clip-path: none;
+            }
+            .cta-btn {
+                clip-path: none;
+            }
+            .badge {
+                font-size: .62rem;
+                padding: .38rem .85rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="cur"></div>
+    <div id="cur-ring"></div>
+    <canvas id="star-canvas"></canvas>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+
+    <!-- Light string -->
+    <div class="light-string">
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+        <div class="bulb"></div>
+    </div>
+
+    <nav id="nav">
+        <div>
+            <div class="logo">HireMe<span>READY</span></div>
+            <span class="logo-sub">Dark Edition</span>
+        </div>
+        <ul>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#process">Process</a></li>
+            <li><a href="#faq">FAQ</a></li>
+        </ul>
+        <a href="#pricing" class="nav-cta">Get Started ↗</a>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-grid"></div>
+        <p class="hero-eyebrow">Professional Career Services</p>
+        <h1>Craft Your<br><span class="red-glow">Perfect</span> <span class="blue-accent">Resume</span></h1>
+        <div class="typewriter-wrap"><span class="typewriter" id="typewriter"></span></div>
+        <div class="hero-badges">
+            <div class="badge"><span class="badge-dot" style="background:var(--red);"></span>ATS Optimized</div>
+            <div class="badge"><span class="badge-dot" style="background:var(--blue);animation-delay:.5s;"></span>48hr Delivery</div>
+            <div class="badge"><span class="badge-dot" style="background:var(--yellow);animation-delay:1s;"></span>PDF · JPG · Link</div>
+            <div class="badge"><span class="badge-dot" style="background:var(--red);animation-delay:1.5s;"></span>All Industries</div>
+        </div>
+        <div class="hero-cta-row">
+            <a href="#pricing" class="btn-red">View Pricing →</a>
+            <a href="#process" class="btn-ghost">How It Works</a>
+        </div>
+        <div class="scroll-line">Scroll</div>
+    </section>
+
+    <!-- STATS -->
+    <div class="stats-band">
+        <div class="stat"><span class="stat-num" data-target="500" data-suffix="+">0</span><span class="stat-label">Resumes Crafted</span></div>
+        <div class="stat"><span class="stat-num" data-target="94" data-suffix="%">0</span><span class="stat-label">Interview Rate</span></div>
+        <div class="stat"><span class="stat-num" data-target="48" data-suffix="hr">0</span><span class="stat-label">Avg Delivery</span></div>
+        <div class="stat"><span class="stat-num" data-target="4.9" data-suffix="★">0</span><span class="stat-label">Client Rating</span></div>
+    </div>
+
+    <!-- PRICING -->
+    <section id="pricing">
+        <div class="container">
+            <div class="rev" style="text-align:center;margin-bottom:3rem;">
+                <p class="s-label">Our Services</p>
+                <h2 class="s-title">Choose Your <em>Plan</em></h2>
+                <p class="s-sub" style="margin:1rem auto 0;">ATS-friendly resumes in PDF, JPG & shareable link formats for every career stage.</p>
+            </div>
+            <div class="tab-bar rev rev-d1">
+                <button class="tab on" onclick="showPanel('tech',this)">💻 Tech Resume</button>
+                <button class="tab" onclick="showPanel('nontech',this)">🏢 Non-Tech Resume</button>
+                <button class="tab" onclick="showPanel('student',this)">🎓 Student Resume</button>
+                <button class="tab" onclick="showPanel('portfolio',this)">🎨 Portfolio</button>
+            </div>
+
+            <!-- TECH -->
+            <div class="panel on" id="p-tech">
+                <div class="pricing-grid">
+                    <div class="p-card rev">
+                        <div class="tier-tag c-red">Tech Resume</div>
+                        <div class="card-name">Starter</div>
+                        <div class="card-desc">Essential resume for junior devs & CS grads breaking into the industry.</div>
+                        <div class="price-row">
+                            <span class="curr c-red">₹</span><span class="amount">250</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/></svg>PDF</span>
+                            <span class="fmt-badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-1 2-2z"/></svg>JPG</span>
+                            <span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-red">✓</span>1-page ATS-friendly resume</li>
+                            <li><span class="tick tick-red">✓</span>Tech skills & projects</li>
+                            <li><span class="tick tick-red">✓</span>GitHub / LinkedIn format</li>
+                            <li><span class="tick tick-red">✓</span>2 revision rounds</li>
+                            <li><span class="tick tick-red">✓</span>3-day delivery</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-outline">Get Starter</a>
+                    </div>
+                    <div class="p-card featured rev rev-d1">
+                        <div class="badge-pop">Most Popular</div>
+                        <div class="tier-tag c-red">Tech Resume</div>
+                        <div class="card-name">Professional</div>
+                        <div class="card-desc">For mid-senior engineers targeting FAANG & top tech companies.</div>
+                        <div class="price-row">
+                            <span class="curr c-red">₹</span><span class="amount">999</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-red">✓</span>2-page detailed resume</li>
+                            <li><span class="tick tick-red">✓</span>FAANG / MAANG keywords</li>
+                            <li><span class="tick tick-red">✓</span>Technical project highlights</li>
+                            <li><span class="tick tick-red">✓</span>Unlimited revisions (7 days)</li>
+                            <li><span class="tick tick-red">✓</span>Cover letter included</li>
+                            <li><span class="tick tick-red">✓</span>48hr express delivery</li>
+                            <li><span class="tick tick-red">✓</span>LinkedIn optimization</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-filled">Get Professional</a>
+                    </div>
+                    <div class="p-card rev rev-d2">
+                        <div class="tier-tag c-red">Tech Resume</div>
+                        <div class="card-name">Executive</div>
+                        <div class="card-desc">For senior engineers, architects & tech leads chasing leadership roles.</div>
+                        <div class="price-row">
+                            <span class="curr c-red">₹</span><span class="amount">1,500</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-red">✓</span>3-page executive resume</li>
+                            <li><span class="tick tick-red">✓</span>Leadership narrative</li>
+                            <li><span class="tick tick-red">✓</span>Architecture & impact metrics</li>
+                            <li><span class="tick tick-red">✓</span>Full LinkedIn + GitHub overhaul</li>
+                            <li><span class="tick tick-red">✓</span>Cover letter + email templates</li>
+                            <li><span class="tick tick-red">✓</span>24hr priority delivery</li>
+                            <li><span class="tick tick-red">✓</span>30-day post support</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-outline">Get Executive</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- NON-TECH -->
+            <div class="panel" id="p-nontech">
+                <div class="pricing-grid">
+                    <div class="p-card rev">
+                        <div class="tier-tag c-blue">Non-Tech Resume</div>
+                        <div class="card-name">Essential</div>
+                        <div class="card-desc">Clean, powerful resume for entry to mid-career non-technical professionals.</div>
+                        <div class="price-row">
+                            <span class="curr c-blue">₹</span><span class="amount">250</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-blue">✓</span>1-page professional resume</li>
+                            <li><span class="tick tick-blue">✓</span>Industry-specific keywords</li>
+                            <li><span class="tick tick-blue">✓</span>Achievement-driven bullets</li>
+                            <li><span class="tick tick-blue">✓</span>ATS-friendly format</li>
+                            <li><span class="tick tick-blue">✓</span>2 revision rounds</li>
+                            <li><span class="tick tick-blue">✓</span>3-day delivery</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-blue">Get Essential</a>
+                    </div>
+                    <div class="p-card featured rev rev-d1">
+                        <div class="badge-pop">Best Value</div>
+                        <div class="tier-tag c-blue">Non-Tech Resume</div>
+                        <div class="card-name">Career Pro</div>
+                        <div class="card-desc">High-impact resume with quantified achievements for competitive roles.</div>
+                        <div class="price-row">
+                            <span class="curr c-blue">₹</span><span class="amount">999</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-blue">✓</span>2-page detailed resume</li>
+                            <li><span class="tick tick-blue">✓</span>Quantified KPIs & wins</li>
+                            <li><span class="tick tick-blue">✓</span>Industry-specific formatting</li>
+                            <li><span class="tick tick-blue">✓</span>Unlimited revisions (7 days)</li>
+                            <li><span class="tick tick-blue">✓</span>Cover letter included</li>
+                            <li><span class="tick tick-blue">✓</span>48hr delivery</li>
+                            <li><span class="tick tick-blue">✓</span>LinkedIn headline + summary</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-filled-blue">Get Career Pro</a>
+                    </div>
+                    <div class="p-card rev rev-d2">
+                        <div class="tier-tag c-blue">Non-Tech Resume</div>
+                        <div class="card-name">Director+</div>
+                        <div class="card-desc">Premium executive package for managers, directors & C-suite leaders.</div>
+                        <div class="price-row">
+                            <span class="curr c-blue">₹</span><span class="amount">1,500</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-blue">✓</span>Executive resume format</li>
+                            <li><span class="tick tick-blue">✓</span>Strategic brand narrative</li>
+                            <li><span class="tick tick-blue">✓</span>C-suite positioning</li>
+                            <li><span class="tick tick-blue">✓</span>Cover letter + bio write-up</li>
+                            <li><span class="tick tick-blue">✓</span>LinkedIn transformation</li>
+                            <li><span class="tick tick-blue">✓</span>24hr priority delivery</li>
+                            <li><span class="tick tick-blue">✓</span>45-day support window</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-blue">Get Director+</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STUDENT -->
+            <div class="panel" id="p-student">
+                <div class="pricing-grid">
+                    <div class="p-card rev">
+                        <div class="tier-tag c-yellow">Student Resume</div>
+                        <div class="card-name">Fresher</div>
+                        <div class="card-desc">Perfect first resume for college students & fresh graduates entering the job market.</div>
+                        <div class="price-row">
+                            <span class="curr c-yellow">₹</span><span class="amount">250</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-yellow">✓</span>1-page student resume</li>
+                            <li><span class="tick tick-yellow">✓</span>Education & internship focus</li>
+                            <li><span class="tick tick-yellow">✓</span>Projects & certifications</li>
+                            <li><span class="tick tick-yellow">✓</span>ATS-friendly format</li>
+                            <li><span class="tick tick-yellow">✓</span>2 revision rounds</li>
+                            <li><span class="tick tick-yellow">✓</span>3-day delivery</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-yellow">Get Fresher</a>
+                    </div>
+                    <div class="p-card featured rev rev-d1">
+                        <div class="badge-pop">Top Pick</div>
+                        <div class="tier-tag c-yellow">Student Resume</div>
+                        <div class="card-name">Campus Pro</div>
+                        <div class="card-desc">Stand out in campus placements, internship drives & off-campus applications.</div>
+                        <div class="price-row">
+                            <span class="curr c-yellow">₹</span><span class="amount">999</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-yellow">✓</span>2-page detailed resume</li>
+                            <li><span class="tick tick-yellow">✓</span>Campus placement keywords</li>
+                            <li><span class="tick tick-yellow">✓</span>Projects & hackathons section</li>
+                            <li><span class="tick tick-yellow">✓</span>Unlimited revisions (7 days)</li>
+                            <li><span class="tick tick-yellow">✓</span>Cover letter included</li>
+                            <li><span class="tick tick-yellow">✓</span>48hr delivery</li>
+                            <li><span class="tick tick-yellow">✓</span>LinkedIn profile setup</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-filled-yellow">Get Campus Pro</a>
+                    </div>
+                    <div class="p-card rev rev-d2">
+                        <div class="tier-tag c-yellow">Student Resume</div>
+                        <div class="card-name">Non-Tech Student</div>
+                        <div class="card-desc">For arts, commerce & management students targeting HR, marketing, finance roles.</div>
+                        <div class="price-row">
+                            <span class="curr c-yellow">₹</span><span class="amount">250</span><span class="per">/ one-time</span>
+                        </div>
+                        <div class="format-row">
+                            <span class="fmt-badge">PDF</span><span class="fmt-badge">JPG</span><span class="fmt-badge">🔗 Link</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-yellow">✓</span>1-page clean resume</li>
+                            <li><span class="tick tick-yellow">✓</span>Soft skills & extra-curriculars</li>
+                            <li><span class="tick tick-yellow">✓</span>Industry-tailored format</li>
+                            <li><span class="tick tick-yellow">✓</span>Internship highlights</li>
+                            <li><span class="tick tick-yellow">✓</span>2 revision rounds</li>
+                            <li><span class="tick tick-yellow">✓</span>3-day delivery</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-yellow">Get Non-Tech Student</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PORTFOLIO -->
+            <div class="panel" id="p-portfolio">
+                <div class="pricing-grid">
+                    <div class="p-card rev">
+                        <div class="tier-tag c-red">Portfolio</div>
+                        <div class="card-name">Basic Site</div>
+                        <div class="card-desc">Clean, responsive portfolio to showcase your work and projects online.</div>
+                        <div class="price-row">
+                            <span class="curr c-red">₹</span><span class="amount">3,499</span><span class="per">/ one-time</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-red">✓</span>5-page responsive website</li>
+                            <li><span class="tick tick-red">✓</span>Projects showcase gallery</li>
+                            <li><span class="tick tick-red">✓</span>Contact form integration</li>
+                            <li><span class="tick tick-red">✓</span>Mobile-optimized design</li>
+                            <li><span class="tick tick-red">✓</span>Resume PDF embed</li>
+                            <li><span class="tick tick-red">✓</span>5-day delivery</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-outline">Get Basic</a>
+                    </div>
+                    <div class="p-card featured rev rev-d1">
+                        <div class="badge-pop">Top Pick</div>
+                        <div class="tier-tag c-red">Portfolio</div>
+                        <div class="card-name">Pro Portfolio</div>
+                        <div class="card-desc">Animated, custom-branded portfolio that makes recruiters stop scrolling.</div>
+                        <div class="price-row">
+                            <span class="curr c-red">₹</span><span class="amount">7,999</span><span class="per">/ one-time</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-red">✓</span>Custom animated design</li>
+                            <li><span class="tick tick-red">✓</span>Dark / light mode toggle</li>
+                            <li><span class="tick tick-red">✓</span>Blog + case studies section</li>
+                            <li><span class="tick tick-red">✓</span>SEO optimized pages</li>
+                            <li><span class="tick tick-red">✓</span>Resume PDF embed + link</li>
+                            <li><span class="tick tick-red">✓</span>Custom domain setup</li>
+                            <li><span class="tick tick-red">✓</span>Unlimited revisions (14 days)</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-filled">Get Pro Portfolio</a>
+                    </div>
+                    <div class="p-card rev rev-d2">
+                        <div class="tier-tag c-red">Portfolio</div>
+                        <div class="card-name">Brand Bundle</div>
+                        <div class="card-desc">Complete personal brand — portfolio + resume + LinkedIn all-in-one.</div>
+                        <div class="price-row">
+                            <span class="curr c-red">₹</span><span class="amount">12,999</span><span class="per">/ one-time</span>
+                        </div>
+                        <ul class="feat-list">
+                            <li><span class="tick tick-red">✓</span>Everything in Pro Portfolio</li>
+                            <li><span class="tick tick-red">✓</span>Matching branded resume</li>
+                            <li><span class="tick tick-red">✓</span>Business card design</li>
+                            <li><span class="tick tick-red">✓</span>Personal logo creation</li>
+                            <li><span class="tick tick-red">✓</span>Full LinkedIn overhaul</li>
+                            <li><span class="tick tick-red">✓</span>60-day support & updates</li>
+                        </ul>
+                        <a href="#" class="cta-btn cta-outline">Get Brand Bundle</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPARE TABLE -->
+            <div class="compare-wrap rev">
+                <div class="compare-head">At a Glance — <em style="font-style:italic;color:var(--red);">What's Included</em></div>
+                <table class="cmp">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>Starter / Essential (₹250)</th>
+                            <th>Professional / Pro (₹999)</th>
+                            <th>Executive / Director+ (₹1,500)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Resume Pages</td>
+                            <td>1 page</td>
+                            <td>2 pages</td>
+                            <td>3 pages</td>
+                        </tr>
+                        <tr>
+                            <td>ATS Optimization</td>
+                            <td><span class="ck">✓</span></td>
+                            <td><span class="ck">✓</span></td>
+                            <td><span class="ck">✓</span></td>
+                        </tr>
+                        <tr>
+                            <td>Formats Delivered</td>
+                            <td>PDF + JPG + Link</td>
+                            <td>PDF + JPG + Link</td>
+                            <td>PDF + JPG + Link</td>
+                        </tr>
+                        <tr>
+                            <td>Cover Letter</td>
+                            <td><span class="cx">—</span></td>
+                            <td><span class="ck">✓</span></td>
+                            <td><span class="ck">✓</span></td>
+                        </tr>
+                        <tr>
+                            <td>LinkedIn Optimization</td>
+                            <td><span class="cx">—</span></td>
+                            <td>Partial</td>
+                            <td>Full</td>
+                        </tr>
+                        <tr>
+                            <td>Revision Rounds</td>
+                            <td>2 rounds</td>
+                            <td>Unlimited · 7 days</td>
+                            <td>Unlimited · 30–45 days</td>
+                        </tr>
+                        <tr>
+                            <td>Delivery Time</td>
+                            <td>3 days</td>
+                            <td>48 hours</td>
+                            <td>24 hours</td>
+                        </tr>
+                        <tr>
+                            <td>Post-Delivery Support</td>
+                            <td><span class="cx">—</span></td>
+                            <td><span class="cx">—</span></td>
+                            <td>30–60 days</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-hr"></div>
+
+    <!-- PROCESS -->
+    <section id="process" class="process-section">
+        <div class="container">
+            <div class="rev">
+                <p class="s-label">How It Works</p>
+                <h2 class="s-title">Four Steps to Your <em>Dream</em> Role</h2>
+            </div>
+            <div class="process-wrap">
+                <div class="process-step">
+                    <div class="step-icon">01</div>
+                    <div class="step-ttl">Share Your Story</div>
+                    <div class="step-dsc">Fill our intake form with your experience, goals, and target companies.</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-icon">02</div>
+                    <div class="step-ttl">Expert Crafts</div>
+                    <div class="step-dsc">Our specialists write your document with precision keywords and impact language.</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-icon">03</div>
+                    <div class="step-ttl">Review & Refine</div>
+                    <div class="step-dsc">Review the draft and request revisions until every word feels exactly right.</div>
+                </div>
+                <div class="process-step">
+                    <div class="step-icon">04</div>
+                    <div class="step-ttl">Launch & Land</div>
+                    <div class="step-dsc">Receive final files as PDF, JPG & shareable link — then apply with confidence.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-hr"></div>
+
+    <!-- FAQ -->
+    <section id="faq" style="background:var(--bg2);">
+        <div class="container">
+            <div class="rev" style="text-align:center;">
+                <p class="s-label">FAQ</p>
+                <h2 class="s-title">Common <em>Questions</em></h2>
+            </div>
+            <div class="faq-wrap">
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)">What formats will I receive my resume in?<span class="faq-ico">+</span></button>
+                    <div class="faq-ans">Every resume is delivered in three formats: PDF (print-ready & professional), JPG (for easy sharing on WhatsApp & social media), and a shareable online link so recruiters can view it instantly without downloading anything.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)">Is the resume truly ATS-optimized?<span class="faq-ico">+</span></button>
+                    <div class="faq-ans">Yes. Every resume is tested against major ATS parsers. We avoid graphics, tables, and special characters that break parsing, and include role-specific keywords calibrated for your target industry and level.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)">How does the revision process work?<span class="faq-ico">+</span></button>
+                    <div class="faq-ans">After delivery you share feedback and we revise within 24 hours. Starter plans include 2 rounds; Professional and above include unlimited revisions within the support window.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)">I'm a student — which plan is right for me?<span class="faq-ico">+</span></button>
+                    <div class="faq-ans">Check the Student Resume tab! We have the Fresher plan (₹250) for first-time jobseekers, Campus Pro (₹999) for placement drives, and Non-Tech Student (₹250) for arts, commerce & management students.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)">Can I bundle resume + portfolio for a discount?<span class="faq-ico">+</span></button>
+                    <div class="faq-ans">Absolutely. The Brand Bundle plan covers portfolio + resume + LinkedIn at one bundled price. You can also contact us for a custom combo — we're flexible and love building complete brands.</div>
+                </div>
+                <div class="faq-item">
+                    <button class="faq-btn" onclick="toggleFaq(this)">What's your refund policy?<span class="faq-ico">+</span></button>
+                    <div class="faq-ans">We offer a full refund if we fail to deliver within the promised timeframe, or if you're unsatisfied after completing all included revision rounds — whichever applies to your chosen plan.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="cta-section">
+        <h2 class="cta-title rev">Ready to Land Your<br><em>Dream Job?</em></h2>
+        <p class="cta-sub rev rev-d1">Starting at just ₹250 — ATS-friendly resumes in PDF, JPG & shareable link.</p>
+        <div class="rev rev-d2"><a href="#pricing" class="btn-red" style="font-size:.88rem;padding:1.1rem 2.8rem;">Start Today →</a></div>
+    </div>
+
+    <footer>
+        <div>
+            <div class="logo" style="color:rgba(240,238,232,.65);">HireMe<span>READY</span></div>
+            <span class="logo-sub">Dark Edition</span>
+        </div>
+        <div class="foot-links">
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+            <a href="#">WhatsApp</a>
+            <a href="#">Contact</a>
+        </div>
+        <div class="foot-copy">© 2025 HireMeREADY· All rights reserved</div>
+    </footer>
+
+    <script>
+        // CURSOR
+        const cur = document.getElementById('cur'),
+            ring = document.getElementById('cur-ring');
+        let mx = window.innerWidth / 2,
+            my = window.innerHeight / 2,
+            rx = mx,
+            ry = my;
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX;
+            my = e.clientY;
+            cur.style.left = mx + 'px';
+            cur.style.top = my + 'px';
+        });
+        (function animR() {
+            rx += (mx - rx) * .12;
+            ry += (my - ry) * .12;
+            ring.style.left = rx + 'px';
+            ring.style.top = ry + 'px';
+            requestAnimationFrame(animR);
+        })();
+        document.querySelectorAll('a,button,.p-card,.tab').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cur.style.width = '18px';
+                cur.style.height = '18px';
+                ring.style.width = '55px';
+                ring.style.height = '55px';
+                ring.style.borderColor = 'rgba(230,57,70,.9)';
+            });
+            el.addEventListener('mouseleave', () => {
+                cur.style.width = '10px';
+                cur.style.height = '10px';
+                ring.style.width = '36px';
+                ring.style.height = '36px';
+                ring.style.borderColor = 'rgba(230,57,70,.6)';
+            });
+        });
+
+        // CARD GLOW
+        document.querySelectorAll('.p-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+                card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+            });
+        });
+
+        // STAR CANVAS
+        const canvas = document.getElementById('star-canvas'),
+            ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 180; i++) stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.1 + .2,
+                a: Math.random(),
+                speed: Math.random() * .004 + .001,
+                phase: Math.random() * Math.PI * 2,
+                color: Math.random() > .85 ? '78,205,196' : Math.random() > .7 ? '255,209,102' : '230,57,70'
+            });
+        }
+
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const t = Date.now() * .001;
+            stars.forEach(s => {
+                const alpha = s.a * (0.4 + 0.6 * Math.sin(t * s.speed * 100 + s.phase));
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${s.color},${alpha*.5})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(drawStars);
+        }
+        resizeCanvas();
+        initStars();
+        drawStars();
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initStars();
+        });
+
+        // TYPEWRITER
+        const phrases = ['For Software Engineers & Developers', 'For Data Scientists & Analysts', 'For Marketing & HR Professionals', 'For Designers & Creative Freelancers', 'For Fresh Graduates & Students', 'ATS-Optimized — PDF · JPG · Link'];
+        let pi = 0,
+            ci = 0,
+            del = false;
+        const tw = document.getElementById('typewriter');
+
+        function type() {
+            const phrase = phrases[pi];
+            if (!del) {
+                tw.textContent = phrase.slice(0, ci + 1);
+                ci++;
+                if (ci === phrase.length) {
+                    del = true;
+                    setTimeout(type, 1800);
+                    return;
+                }
+                setTimeout(type, 65);
+            } else {
+                tw.textContent = phrase.slice(0, ci - 1);
+                ci--;
+                if (ci === 0) {
+                    del = false;
+                    pi = (pi + 1) % phrases.length;
+                    setTimeout(type, 300);
+                    return;
+                }
+                setTimeout(type, 28);
+            }
+        }
+        setTimeout(type, 1800);
+
+        // COUNTER
+        function animateCount(el) {
+            const target = parseFloat(el.dataset.target),
+                suffix = el.dataset.suffix || '',
+                isDecimal = target % 1 !== 0,
+                duration = 1800,
+                start = Date.now();
+
+            function upd() {
+                const p = Math.min((Date.now() - start) / duration, 1),
+                    ease = 1 - Math.pow(1 - p, 3),
+                    val = target * ease;
+                el.textContent = (isDecimal ? val.toFixed(1) : Math.round(val)) + suffix;
+                if (p < 1) requestAnimationFrame(upd);
+            }
+            requestAnimationFrame(upd);
+        }
+        const statsObs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    animateCount(e.target);
+                    statsObs.unobserve(e.target);
+                }
+            });
+        }, {
+            threshold: .5
+        });
+        document.querySelectorAll('.stat-num').forEach(el => statsObs.observe(el));
+
+        // TABS
+        function showPanel(id, btn) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('on'));
+            document.getElementById('p-' + id).classList.add('on');
+            btn.classList.add('on');
+        }
+
+        // FAQ
+        function toggleFaq(btn) {
+            const item = btn.parentElement,
+                open = item.classList.contains('open');
+            document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+            if (!open) item.classList.add('open');
+        }
+
+        // SCROLL REVEALS
+        const revObs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('vis');
+                    if (e.target.closest('.process-wrap')) document.querySelectorAll('.process-step').forEach((s, i) => setTimeout(() => s.classList.add('vis'), i * 150));
+                }
+            });
+        }, {
+            threshold: .1
+        });
+        document.querySelectorAll('.rev,.testi-card,.process-step').forEach(el => revObs.observe(el));
+
+        // NAV SCROLL
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 60));
+
+        // PARALLAX ORBS
+        window.addEventListener('mousemove', e => {
+            const x = (e.clientX / window.innerWidth - .5) * 18,
+                y = (e.clientY / window.innerHeight - .5) * 18;
+            document.querySelector('.orb1').style.transform = `translate(${x}px,${y}px)`;
+            document.querySelector('.orb2').style.transform = `translate(${-x*.7}px,${-y*.7}px)`;
+        });
+    </script>
+</body>
+
+</html>
